@@ -23,7 +23,7 @@ import (
 const (
 	autoUpdateCheckInterval  = 6 * time.Hour
 	autoUpdateLockTTL        = 30 * time.Minute
-	defaultUpdateRepo        = "huilang-me/cfsm-agent"
+	defaultUpdateRepo        = "alariclin/cfsm-agent"  // self-controlled fork: auto-update (when enabled) checks this repo
 	githubAPIBaseURL         = "https://api.github.com"
 	snapshotVersionPrefix    = "Snapshot-"
 	updateChecksumsAssetName = "checksums.txt"

@@ -1,9 +1,13 @@
 #!/bin/sh
 set -eu
 
-REPO="huilang-me/cfsm-agent"
+# Self-controlled fork of huilang-me/cfsm-agent.
+# Installs from alariclin/cfsm-agent only, pinned to v1.1.4 (no "latest").
+# The agent's built-in auto-update defaults to off (AUTO_UPDATE=0).
+
+REPO="alariclin/cfsm-agent"
 GITHUB_PROXY=""
-INSTALL_VERSION="latest"
+INSTALL_VERSION="v1.1.4"
 
 log() {
     printf '%s\n' "$*"

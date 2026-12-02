@@ -19,9 +19,9 @@ if (-not $cfPrincipal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administ
     exit 1
 }
 
-$Repo = "huilang-me/cfsm-agent"
+$Repo = "alariclin/cfsm-agent"
 $GitHubProxy = ""
-$InstallVersion = "latest"
+$InstallVersion = "v1.1.4"
 
 $needValueFor = ""
 foreach ($arg in $args) {
