@@ -169,4 +169,9 @@ jobs:
             gh release create "$TARGET" --target main --title "$TARGET" \
               --notes "Fork 自动发布：跟进上游 ${TARGET}，二进制由 Release Binaries 工作流从本 Fork 源码重编（含本 Fork 的更新源与版本钉改动）。"
           fi
-          echo "Release ${TARGET} 已发布，Release Binaries 工作流将被触发。"
+          echo "Release ${TARGET} 已发布，正在 dispatch Release Binaries 编包。"
+          # 本 Fork 的 release.yml 在 Release 事件上从不触发（实测：历史上 0 次运行，
+          # 同文件在上游可正常触发；原因未定位），所以建完 Release 后必须显式 dispatch
+          # 编包工作流；workflow_dispatch 不受 GITHUB_TOKEN 防递归限制，用 PAT 触发。
+          gh workflow run release.yml --ref main -f tag="$TARGET"
+          echo "Release Binaries 已 dispatch（tag=${TARGET}），编包+上传由它完成。"

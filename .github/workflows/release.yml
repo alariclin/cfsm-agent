@@ -4,6 +4,18 @@ on:
   release:
     types:
       - published
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to build and upload assets for (the release must already exist)"
+        required: true
+        type: string
+
+# 同一 tag 的编包串行化：自动发布（dispatch）和 Release 事件可能同时触发，
+# 两路都用 --clobber 上传同一批资产，串行可避免互相覆盖。
+concurrency:
+  group: release-assets
+  cancel-in-progress: false
 
 permissions:
   contents: write
@@ -16,8 +28,19 @@ jobs:
     needs: test
     runs-on: ubuntu-latest
     steps:
+      - name: Determine release tag
+        run: |
+          if [ -n "${{ inputs.tag }}" ]; then
+            echo "RELEASE_TAG=${{ inputs.tag }}" >> "$GITHUB_ENV"
+          else
+            echo "RELEASE_TAG=${{ github.event.release.tag_name }}" >> "$GITHUB_ENV"
+          fi
+          echo "Release tag: ${{ inputs.tag || github.event.release.tag_name }}"
+
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: ${{ env.RELEASE_TAG }}
 
       - name: Set up Go
         uses: actions/setup-go@v5
@@ -26,7 +49,7 @@ jobs:
 
       - name: Build release binaries
         env:
-          VERSION: ${{ github.event.release.tag_name }}
+          VERSION: ${{ env.RELEASE_TAG }}
         run: |
           set -euo pipefail
           mkdir -p dist
@@ -105,5 +128,5 @@ jobs:
       - name: Upload assets
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh release upload "${{ github.event.release.tag_name }}" dist/* --repo "${{ github.repository }}" --clobber
+        run: gh release upload "${{ env.RELEASE_TAG }}" dist/* --repo "${{ github.repository }}" --clobber
 
