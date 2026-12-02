@@ -1,0 +1,40 @@
+name: Upstream Sync
+
+# 每月 1 号 00:00 UTC 自动把上游 huilang-me/cfsm-agent 的 main 合并进本 Fork 的 main。
+# 注意：本 Fork 的 main 含本地改动（版本钉 v1.1.4、更新源改本 Fork、AUTO_UPDATE 默认 0）。
+# 若上游改了同一批文件导致合并冲突，本 workflow 会失败且不推送，需人工解决冲突后手动同步。
+# 手动触发：Actions 页 → Upstream Sync → Run workflow。
+
+permissions:
+  contents: write
+
+on:
+  schedule:
+    - cron: "0 0 1 * *" # monthly, on the 1st
+  workflow_dispatch:
+
+jobs:
+  sync_latest_from_upstream:
+    name: Sync latest commits from upstream repo
+    runs-on: ubuntu-latest
+    if: ${{ github.event.repository.fork }}
+
+    steps:
+      - name: Checkout target repo
+        uses: actions/checkout@v3
+
+      - name: Sync upstream changes
+        id: sync
+        uses: aormsby/Fork-Sync-With-Upstream-action@v3.4
+        with:
+          upstream_sync_repo: huilang-me/cfsm-agent
+          upstream_sync_branch: main
+          target_sync_branch: main
+          target_repo_token: ${{ secrets.GITHUB_TOKEN }}
+          test_mode: false
+
+      - name: Sync check
+        if: failure()
+        run: |
+          echo "[Error] 上游同步失败（可能是合并冲突：上游改了本 Fork 本地钉住的文件），请手动解决冲突后同步。"
+          exit 1
