@@ -140,10 +140,21 @@ jobs:
           git commit -m "update" -m "Bump install version pin ${old} -> ${new} for auto-release ${new}."
           git push origin main
 
+      - name: Check automation token
+        if: steps.target.outputs.mode != 'skip'
+        run: |
+          if [ -z "${{ secrets.AUTOMATION_PAT }}" ]; then
+            echo "::error::缺少仓库 Secret AUTOMATION_PAT（有 repo 权限的 PAT）：用 GITHUB_TOKEN 建的 Release 不会触发 Release Binaries，自动发布链路不通。"
+            exit 1
+          fi
+          echo "AUTOMATION_PAT 已配置。"
+
       - name: Create and publish release
         if: steps.target.outputs.mode != 'skip'
         env:
-          GH_TOKEN: ${{ github.token }}
+          # 必须用 PAT 建 Release：GITHUB_TOKEN 触发的事件不会再触发其他工作流，
+          # 用它建 Release 的话 Release Binaries 永远不会跑，Release 会一直 0 资产。
+          GH_TOKEN: ${{ secrets.AUTOMATION_PAT }}
           MODE: ${{ steps.target.outputs.mode }}
           TARGET: ${{ steps.target.outputs.target }}
         run: |
