@@ -1,6 +1,6 @@
 name: Upstream Sync
 
-# 每月 1 号 00:00 UTC 自动把上游 huilang-me/cfsm-agent 的 main 合并进本 Fork 的 main。
+# 每天 00:00 UTC 自动把上游 huilang-me/cfsm-agent 的 main 合并进本 Fork 的 main。
 # 注意：本 Fork 的 main 含本地改动（版本钉 v1.1.4、更新源改本 Fork、AUTO_UPDATE 默认 0）。
 # 若上游改了同一批文件导致合并冲突，本 workflow 会失败且不推送，需人工解决冲突后手动同步。
 # 手动触发：Actions 页 → Upstream Sync → Run workflow。
@@ -10,7 +10,7 @@ permissions:
 
 on:
   schedule:
-    - cron: "0 0 1 * *" # monthly, on the 1st
+    - cron: "0 0 * * *" # daily, 00:00 UTC
   workflow_dispatch:
 
 jobs:
